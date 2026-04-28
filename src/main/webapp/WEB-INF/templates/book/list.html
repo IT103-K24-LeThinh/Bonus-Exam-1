@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý sách</title>
+</head>
+<body>
+<h1>Quản lý sách thư viện</h1>
+
+<form th:action="@{/books}" method="get">
+    <label for="q">Tìm kiếm (title/author):</label>
+    <input id="q" name="q" type="text" th:value="${q}">
+    <input name="sort" type="hidden" th:value="${sort}">
+    <input name="dir" type="hidden" th:value="${dir}">
+    <button type="submit">Tìm</button>
+</form>
+
+<p>
+    <a th:href="@{/books/create}">Thêm sách mới</a>
+</p>
+
+<p th:if="${books.isEmpty()}">Chưa có sách nào trong thư viện.</p>
+
+<table th:if="${!books.isEmpty()}" border="1" cellpadding="8" cellspacing="0">
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>
+            <a th:href="@{/books(q=${q},sort='title',dir=${sort == 'title' and dir == 'asc' ? 'desc' : 'asc'})}">
+                Tiêu đề
+            </a>
+        </th>
+        <th>Tác giả</th>
+        <th>ISBN</th>
+        <th>
+            <a th:href="@{/books(q=${q},sort='publicationYear',dir=${sort == 'publicationYear' and dir == 'asc' ? 'desc' : 'asc'})}">
+                Năm XB
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/books(q=${q},sort='price',dir=${sort == 'price' and dir == 'asc' ? 'desc' : 'asc'})}">
+                Giá
+            </a>
+        </th>
+        <th>Thao tác</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="book, stat : ${books}">
+        <td th:text="${stat.index + 1}"></td>
+        <td th:text="${book.title}"></td>
+        <td th:text="${book.author}"></td>
+        <td th:text="${book.isbn}"></td>
+        <td th:text="${book.publicationYear}"></td>
+        <td th:text="${book.price}"></td>
+        <td>
+            <a th:href="@{/books/{id}/edit(id=${book.id},q=${q},sort=${sort},dir=${dir})}">Sửa</a>
+            <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" style="display:inline;">
+                <input type="hidden" name="q" th:value="${q}">
+                <input type="hidden" name="sort" th:value="${sort}">
+                <input type="hidden" name="dir" th:value="${dir}">
+                <button type="submit" onclick="return confirm('Bạn có chắc chắn muốn xóa sách này?');">Xóa</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
